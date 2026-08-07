@@ -10,7 +10,7 @@ defmodule Rxing.NativeTest do
 
   test "decode/2 accepts the normalized native option map" do
     assert {:ok, options} = Options.normalize([])
-    assert Native.decode(<<>>, options) == {:error, :internal_error}
+    assert Native.decode(<<>>, options) == {:error, :invalid_image}
   end
 
   test "decode/2 independently rejects security-sensitive bounds" do
