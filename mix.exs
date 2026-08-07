@@ -37,6 +37,7 @@ defmodule Rxing.MixProject do
   defp deps do
     [
       {:stream_data, "~> 1.0", only: [:dev, :test]},
+      {:rustler, "~> 0.38", runtime: false},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
@@ -44,7 +45,7 @@ defmodule Rxing.MixProject do
   end
 
   defp description do
-    "Decode barcodes from PNG and JPEG binaries with Rust-backed performance."
+    "Decode barcodes from image binaries with Rust-backed performance."
   end
 
   defp package do

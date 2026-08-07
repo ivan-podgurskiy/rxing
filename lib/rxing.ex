@@ -12,7 +12,6 @@ defmodule Rxing do
   @typedoc "A stable error returned by a decoding operation."
   @type reason ::
           :invalid_image
-          | :unsupported_image_format
           | {:unsupported_format, term()}
           | {:invalid_option, atom()}
           | {:limit_exceeded,

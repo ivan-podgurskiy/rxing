@@ -3,8 +3,8 @@
 [![CI](https://github.com/ivan-podgurskiy/rxing/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-podgurskiy/rxing/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Source-built Elixir library for decoding barcodes from PNG and JPEG binaries
-through a Rustler NIF powered by `rxing`.
+Source-built Elixir library for decoding barcodes from image binaries through a
+Rustler NIF powered by `rxing`.
 
 Version 0.1.0 is under active development. The first release will support QR Code,
 Data Matrix, Code 128, and EAN-13 decoding on Linux and macOS.
