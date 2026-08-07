@@ -1,44 +1,28 @@
-# MyPackage
+# Rxing
 
-[![CI](https://github.com/ivan-podgurskiy/hex-skeleton/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-podgurskiy/hex-skeleton/actions/workflows/ci.yml)
+[![CI](https://github.com/ivan-podgurskiy/rxing/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-podgurskiy/rxing/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Internal Elixir library skeleton: single public module, `stream_data` property tests,
-Credo, Dialyzer, ExDoc-ready metadata—aligned with how mature in-repo packages are
-structured (same CI shape as reference OSS libs).
+Source-built Elixir library for decoding barcodes from PNG and JPEG binaries
+through a Rustler NIF powered by `rxing`.
 
-Rename the app (`:my_package` → `:your_app`), module (`MyPackage` → `YourApp`), and
-paths when cloning; update the README CI link, `mix.exs` `@source_url`, and
-`CHANGELOG` release URLs to match your repo.
+Version 0.1.0 is under active development. The first release will support QR Code,
+Data Matrix, Code 128, and EAN-13 decoding on Linux and macOS.
 
 ## Installation
 
-In sibling app `mix.exs`:
+Until the first Hex release, depend on the Git repository:
 
 ```elixir
 def deps do
   [
-    {:my_package, path: "../my_package"}
+    {:rxing, github: "ivan-podgurskiy/rxing"}
   ]
 end
 ```
 
-Adjust the path or use `git:` / organization package name as you prefer.
-
-## Quick start
-
-```elixir
-MyPackage.example(21)
-# => 42
-```
-
-Documentation is generated with `mix docs`; defaults follow `mix.exs` `docs:` (main
-module page + README + changelog).
-
-## Why?
-
-Reuse one proven layout for every internal Hex-style library so CI, formatting, and
-static analysis stay consistent without copying `mix.exs` errors by hand.
+The package will compile its native crate from source and require Rust 1.91 or
+newer. Public API documentation will be added together with the implementation.
 
 ## License
 

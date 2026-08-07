@@ -1,23 +1,23 @@
-defmodule MyPackage.MixProject do
+defmodule Rxing.MixProject do
   use Mix.Project
 
   @version "0.1.0"
-  @source_url "https://github.com/ivan-podgurskiy/hex-skeleton"
+  @source_url "https://github.com/ivan-podgurskiy/rxing"
 
   def project do
     [
-      app: :my_package,
+      app: :rxing,
       version: @version,
-      elixir: "~> 1.18",
+      elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
 
-      # Hex (optional metadata if you ever publish)
+      # Hex package metadata
       description: description(),
       package: package(),
 
       # Docs
-      name: "MyPackage",
+      name: "Rxing",
       source_url: @source_url,
       docs: docs(),
 
@@ -44,12 +44,13 @@ defmodule MyPackage.MixProject do
   end
 
   defp description do
-    "Replace with a one-line description of your internal library."
+    "Decode barcodes from PNG and JPEG binaries with Rust-backed performance."
   end
 
   defp package do
     [
-      files: ~w(lib .formatter.exs mix.exs README.md LICENSE CHANGELOG.md),
+      files:
+        ~w(lib native/rxing_nif/src native/rxing_nif/Cargo.toml native/rxing_nif/Cargo.lock .formatter.exs mix.exs README.md LICENSE CHANGELOG.md),
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url}
     ]
@@ -57,10 +58,10 @@ defmodule MyPackage.MixProject do
 
   defp docs do
     [
-      main: "MyPackage",
+      main: "Rxing",
       source_ref: "v#{@version}",
       source_url: @source_url,
-      extras: ["README.md", "CHANGELOG.md"]
+      extras: ["README.md", "CHANGELOG.md", "LICENSE"]
     ]
   end
 end
