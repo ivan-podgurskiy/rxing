@@ -1,6 +1,6 @@
 defmodule Rxing do
   @moduledoc """
-  Decodes supported barcodes from PNG and JPEG image binaries.
+  Decodes supported barcodes from image binaries.
 
   The decoding API is added incrementally as the native boundary is built. Use
   `formats/0` to inspect the barcode formats guaranteed by this package.
@@ -12,7 +12,6 @@ defmodule Rxing do
   @typedoc "A stable error returned by a decoding operation."
   @type reason ::
           :invalid_image
-          | :unsupported_image_format
           | {:unsupported_format, term()}
           | {:invalid_option, atom()}
           | {:limit_exceeded,

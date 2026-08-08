@@ -25,3 +25,7 @@ erl_crash.dump
 # Dialyzer PLT files
 /priv/plts/*.plt
 /priv/plts/*.plt.hash
+
+# Native source-build artifacts
+/priv/native/
+/native/rxing_nif/target/
