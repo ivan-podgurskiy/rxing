@@ -4,13 +4,22 @@ defmodule Rxing.NativeTest do
   alias Rxing.Native
   alias Rxing.Options
 
+  @valid_png Base.decode64!(
+               "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+             )
+
   test "noop/0 proves the source-built NIF loads" do
     assert Native.noop() == :ok
   end
 
   test "decode/2 accepts the normalized native option map" do
     assert {:ok, options} = Options.normalize([])
-    assert Native.decode(<<>>, options) == {:error, :internal_error}
+    assert Native.decode(<<>>, options) == {:error, :invalid_image}
+  end
+
+  test "decode/2 returns an empty result vector for a valid image without barcodes" do
+    assert {:ok, options} = Options.normalize([])
+    assert Native.decode(@valid_png, options) == {:ok, []}
   end
 
   test "decode/2 independently rejects security-sensitive bounds" do
