@@ -1,6 +1,7 @@
 mod decode;
 mod error;
 mod formats;
+mod multi;
 mod options;
 mod result;
 
@@ -60,10 +61,10 @@ fn decode<'a>(binary: Binary<'a>, options: Term<'a>) -> Result<Vec<NativeResult>
     let options = NativeOptions::try_from(raw)?;
     let image = decode::inspect_and_decode(binary.as_slice(), &options)?;
 
-    match decode::decode_first(image, &options)? {
-        Some(result) => Ok(vec![NativeResult::try_from(result)?]),
-        None => Ok(Vec::new()),
-    }
+    multi::decode_multiple(image, &options)?
+        .into_iter()
+        .map(NativeResult::try_from)
+        .collect()
 }
 
 rustler::init!("Elixir.Rxing.Native");

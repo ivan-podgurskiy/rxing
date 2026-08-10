@@ -57,6 +57,18 @@ defmodule Rxing.NativeTest do
     assert result.metadata.byte_segments == [result.raw_bytes]
   end
 
+  test "decode/2 returns bounded multiple results through the Rustler transport" do
+    image = File.read!(Path.join(@fixture_dir, "qr_multiple.png"))
+
+    assert {:ok, options} = Options.normalize(formats: [:qr_code], max_results: 10)
+    assert {:ok, results} = Native.decode(image, options)
+
+    assert Enum.sort(Enum.map(results, & &1.text)) == ["Zażółć gęślą jaźń", "rxing-qr-basic"]
+
+    assert {:ok, limited_options} = Options.normalize(formats: [:qr_code], max_results: 1)
+    assert {:ok, [_single]} = Native.decode(image, limited_options)
+  end
+
   test "decode/2 independently rejects security-sensitive bounds" do
     assert {:ok, options} = Options.normalize([])
 

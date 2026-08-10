@@ -1,7 +1,7 @@
 use crate::error::{NativeError, NativeLimit};
 use crate::options::NativeOptions;
 use image::error::LimitErrorKind;
-use image::{DynamicImage, ImageError, ImageReader, Limits};
+use image::{DynamicImage, GenericImageView, ImageBuffer, ImageError, ImageReader, Limits, Luma};
 use rxing::{
     BarcodeFormat, Binarizer, BinaryBitmap, BufferedImageLuminanceSource, Exceptions, RXingResult,
     RXingResultMetadataType, RXingResultMetadataValue, Reader,
@@ -84,6 +84,100 @@ pub(crate) fn decode_first(
     }
 
     Ok(None)
+}
+
+pub(crate) fn into_luminance_image(
+    source: DynamicImage,
+    max_alloc_bytes: u64,
+) -> Result<DynamicImage, NativeError> {
+    let width = source.width();
+    let height = source.height();
+    let pixels = u64::from(width)
+        .checked_mul(u64::from(height))
+        .ok_or(NativeError::LimitExceeded(NativeLimit::AllocBytes))?;
+    let source_bytes = u64::try_from(source.as_bytes().len())
+        .map_err(|_| NativeError::LimitExceeded(NativeLimit::AllocBytes))?;
+    let conversion_output_bytes = if matches!(&source, DynamicImage::ImageLuma8(_)) {
+        0
+    } else {
+        pixels
+    };
+    let conversion_peak = source_bytes
+        .checked_add(conversion_output_bytes)
+        .ok_or(NativeError::LimitExceeded(NativeLimit::AllocBytes))?;
+    let scan_peak = pixels
+        .checked_mul(2)
+        .ok_or(NativeError::LimitExceeded(NativeLimit::AllocBytes))?;
+    check_allocation(conversion_peak.max(scan_peak), max_alloc_bytes)?;
+
+    let raster = match source {
+        DynamicImage::ImageLuma8(image) => image,
+        DynamicImage::ImageLumaA8(image) => {
+            let mut raster: ImageBuffer<_, Vec<_>> = ImageBuffer::new(width, height);
+
+            for (source, target) in image.pixels().zip(raster.pixels_mut()) {
+                let [luma, alpha] = source.0;
+                *target = if alpha == 0 {
+                    Luma([u8::MAX])
+                } else {
+                    Luma([luma.saturating_mul(alpha)])
+                };
+            }
+
+            raster
+        }
+        DynamicImage::ImageLuma16(image) => {
+            let mut raster: ImageBuffer<_, Vec<_>> = ImageBuffer::new(width, height);
+
+            for (source, target) in image.pixels().zip(raster.pixels_mut()) {
+                *target = Luma([(source.0[0] / u16::from(u8::MAX)) as u8]);
+            }
+
+            raster
+        }
+        DynamicImage::ImageLumaA16(image) => {
+            let mut raster: ImageBuffer<_, Vec<_>> = ImageBuffer::new(width, height);
+
+            for (source, target) in image.pixels().zip(raster.pixels_mut()) {
+                let [luma, alpha] = source.0;
+                *target = if alpha == 0 {
+                    Luma([u8::MAX])
+                } else {
+                    Luma([(luma.saturating_mul(alpha) / u16::from(u8::MAX)) as u8])
+                };
+            }
+
+            raster
+        }
+        source => {
+            let mut raster: ImageBuffer<_, Vec<_>> = ImageBuffer::new(width, height);
+
+            for (x, y, target) in raster.enumerate_pixels_mut() {
+                let [red, green, blue, alpha] = source.get_pixel(x, y).0;
+                *target = if alpha == 0 {
+                    Luma([u8::MAX])
+                } else {
+                    Luma([((306 * u64::from(red)
+                        + 601 * u64::from(green)
+                        + 117 * u64::from(blue)
+                        + 0x200)
+                        >> 10) as u8])
+                };
+            }
+
+            raster
+        }
+    };
+
+    Ok(DynamicImage::ImageLuma8(raster))
+}
+
+fn check_allocation(bytes: u64, max_alloc_bytes: u64) -> Result<(), NativeError> {
+    if bytes > max_alloc_bytes {
+        Err(NativeError::LimitExceeded(NativeLimit::AllocBytes))
+    } else {
+        Ok(())
+    }
 }
 
 fn decode_supported_formats<B: Binarizer>(
