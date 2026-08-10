@@ -2,6 +2,14 @@ use crate::error::{NativeError, NativeLimit};
 use crate::options::NativeOptions;
 use image::error::LimitErrorKind;
 use image::{DynamicImage, ImageError, ImageReader, Limits};
+use rxing::{
+    BarcodeFormat, Binarizer, BinaryBitmap, BufferedImageLuminanceSource, Exceptions, RXingResult,
+    RXingResultMetadataType, RXingResultMetadataValue, Reader,
+    common::HybridBinarizer,
+    datamatrix::DataMatrixReader,
+    oned::{Code128Reader, EAN13Reader},
+    qrcode::QRCodeReader,
+};
 use std::io::Cursor;
 
 pub(crate) fn inspect_and_decode(
@@ -49,6 +57,83 @@ pub(crate) fn inspect_dimensions(
     reader.limits(limits);
 
     reader.into_dimensions().map_err(classify_decode_error)
+}
+
+pub(crate) fn decode_first(
+    image: DynamicImage,
+    options: &NativeOptions,
+) -> Result<Option<RXingResult>, NativeError> {
+    let source = BufferedImageLuminanceSource::new(image);
+    let mut bitmap = BinaryBitmap::new(HybridBinarizer::new(source));
+    let hints = options.decode_hints();
+
+    if let Some(result) = decode_supported_formats(&mut bitmap, options, &hints)? {
+        return Ok(Some(result));
+    }
+
+    if options.try_inverted() {
+        bitmap.get_black_matrix_mut().flip_self();
+
+        if let Some(mut result) = decode_supported_formats(&mut bitmap, options, &hints)? {
+            result.putMetadata(
+                RXingResultMetadataType::IS_INVERTED,
+                RXingResultMetadataValue::IsInverted(true),
+            );
+            return Ok(Some(result));
+        }
+    }
+
+    Ok(None)
+}
+
+fn decode_supported_formats<B: Binarizer>(
+    bitmap: &mut BinaryBitmap<B>,
+    options: &NativeOptions,
+    hints: &rxing::DecodeHints,
+) -> Result<Option<RXingResult>, NativeError> {
+    if options.supports(BarcodeFormat::QR_CODE)
+        && let Some(result) =
+            classify_recognition_result(QRCodeReader.decode_with_hints(bitmap, hints))?
+    {
+        return Ok(Some(result));
+    }
+
+    if options.supports(BarcodeFormat::DATA_MATRIX)
+        && let Some(result) =
+            classify_recognition_result(DataMatrixReader.decode_with_hints(bitmap, hints))?
+    {
+        return Ok(Some(result));
+    }
+
+    if options.supports(BarcodeFormat::CODE_128)
+        && let Some(result) =
+            classify_recognition_result(Code128Reader.decode_with_hints(bitmap, hints))?
+    {
+        return Ok(Some(result));
+    }
+
+    if options.supports(BarcodeFormat::EAN_13)
+        && let Some(result) =
+            classify_recognition_result(EAN13Reader.decode_with_hints(bitmap, hints))?
+    {
+        return Ok(Some(result));
+    }
+
+    Ok(None)
+}
+
+pub(crate) fn classify_recognition_result(
+    result: Result<RXingResult, Exceptions>,
+) -> Result<Option<RXingResult>, NativeError> {
+    match result {
+        Ok(result) => Ok(Some(result)),
+        Err(
+            Exceptions::NotFoundException(_)
+            | Exceptions::ChecksumException(_)
+            | Exceptions::FormatException(_),
+        ) => Ok(None),
+        Err(_) => Err(NativeError::InternalError),
+    }
 }
 
 pub(crate) fn checked_pixels(width: u32, height: u32, max_pixels: u64) -> Result<u64, NativeError> {

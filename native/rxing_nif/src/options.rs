@@ -38,6 +38,14 @@ impl NativeOptions {
             ..DecodeHints::default()
         }
     }
+
+    pub(crate) fn supports(&self, format: BarcodeFormat) -> bool {
+        self.formats.contains(&format)
+    }
+
+    pub(crate) fn try_inverted(&self) -> bool {
+        self.try_inverted
+    }
 }
 
 impl TryFrom<RawOptions> for NativeOptions {
