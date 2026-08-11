@@ -78,16 +78,16 @@ defmodule Rxing.Options do
   end
 
   defp normalize_formats([format | rest]) do
-    normalize_formats(rest, format, MapSet.new(), [])
+    normalize_formats(rest, format, %{}, [])
   end
 
   defp normalize_formats(_formats), do: invalid(:formats)
 
   defp normalize_formats(rest, format, seen, formats) when format in @formats do
-    if MapSet.member?(seen, format) do
+    if Map.has_key?(seen, format) do
       normalize_formats(rest, seen, formats)
     else
-      normalize_formats(rest, MapSet.put(seen, format), [format | formats])
+      normalize_formats(rest, Map.put(seen, format, true), [format | formats])
     end
   end
 
