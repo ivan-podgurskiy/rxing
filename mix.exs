@@ -36,6 +36,7 @@ defmodule Rxing.MixProject do
 
   defp deps do
     [
+      {:benchee, "~> 1.3", only: :dev},
       {:stream_data, "~> 1.0", only: [:dev, :test]},
       {:rustler, "~> 0.38", runtime: false},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
@@ -51,7 +52,7 @@ defmodule Rxing.MixProject do
   defp package do
     [
       files:
-        ~w(lib native/rxing_nif/src native/rxing_nif/Cargo.toml native/rxing_nif/Cargo.lock .formatter.exs mix.exs README.md LICENSE CHANGELOG.md),
+        ~w(lib native/rxing_nif/src native/rxing_nif/Cargo.toml native/rxing_nif/Cargo.lock .formatter.exs mix.exs mix.lock README.md LICENSE CHANGELOG.md),
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url}
     ]
@@ -60,7 +61,7 @@ defmodule Rxing.MixProject do
   defp docs do
     [
       main: "Rxing",
-      source_ref: "v#{@version}",
+      source_ref: "v0.1.0",
       source_url: @source_url,
       extras: ["README.md", "CHANGELOG.md", "LICENSE"]
     ]
