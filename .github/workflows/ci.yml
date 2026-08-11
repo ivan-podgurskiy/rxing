@@ -39,7 +39,6 @@ jobs:
         with:
           path: |
             deps
-            _build
             priv/plts
           key: ${{ runner.os }}-rust${{ env.RUST_VERSION }}-otp${{ matrix.otp }}-elixir${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
@@ -111,7 +110,6 @@ jobs:
         with:
           path: |
             deps
-            _build
           key: ${{ runner.os }}-rust${{ env.RUST_VERSION }}-otp29-elixir1.20-${{ hashFiles('mix.lock') }}
           restore-keys: |
             ${{ runner.os }}-rust${{ env.RUST_VERSION }}-otp29-elixir1.20-
