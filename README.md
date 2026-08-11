@@ -18,6 +18,10 @@ def deps do
 end
 ```
 
+`rxing` compiles its native library from source when the dependency is
+compiled. Install Rust 1.91 or newer (`rustc` and `cargo`) before running
+`mix compile`.
+
 ## Immediate Example (binary input)
 
 ```elixir
@@ -90,7 +94,7 @@ PNG, JPEG, GIF, BMP, and WebP. Other enabled encodings use the same content-base
 classification and decoding pipeline.
 
 AVIF and TGA are not accepted by the current binary-only pipeline: AVIF decoding
-requires the separate `image/avif-native` feature, while `image::guess_format/1`
+requires the separate `image/avif-native` feature, while `image::guess_format`
 cannot identify TGA without a filename extension.
 
 ## Options, Filtering, and Defaults
@@ -146,6 +150,8 @@ Every successful decode returns `%Rxing.Result{}` values:
 
 ## Source Build Requirements and Platforms
 
+- Elixir: `~> 1.15`.
+- Tested runtime pairs: Elixir 1.15.8 / OTP 26 and Elixir 1.20 / OTP 29.
 - Rust toolchain: `rustc`/`cargo` 1.91 or newer.
 - The native crate is built from source during dependency compilation.
 - Supported CI platforms: Linux and macOS.

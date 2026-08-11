@@ -1,9 +1,10 @@
 defmodule Rxing do
   @moduledoc """
-  Decodes supported barcodes from image binaries.
+  Decodes supported barcodes from image binaries and files.
 
-  The decoding API is added incrementally as the native boundary is built. Use
-  `formats/0` to inspect the barcode formats guaranteed by this package.
+  Use `decode/2` for every result, `decode_one/2` for the first result, and
+  `decode_file/2` to read and decode a file. Use `formats/0` to inspect the
+  barcode formats guaranteed by this package.
   """
 
   @typedoc "A barcode format guaranteed by `rxing`."
