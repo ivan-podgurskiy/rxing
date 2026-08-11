@@ -126,8 +126,8 @@ mod tests {
     }
 
     #[test]
-    fn validates_options_and_builds_decode_hints() {
-        let options = NativeOptions::try_from(raw_options()).expect("valid options");
+    fn validates_options_and_builds_decode_hints() -> Result<(), NativeError> {
+        let options = NativeOptions::try_from(raw_options())?;
         let hints = options.decode_hints();
 
         assert_eq!(options.max_results, 32);
@@ -147,6 +147,8 @@ mod tests {
                 BarcodeFormat::EAN_13,
             ]))
         );
+
+        Ok(())
     }
 
     #[test]

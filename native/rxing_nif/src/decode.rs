@@ -130,7 +130,8 @@ pub(crate) fn into_luminance_image(
             let mut raster: ImageBuffer<_, Vec<_>> = ImageBuffer::new(width, height);
 
             for (source, target) in image.pixels().zip(raster.pixels_mut()) {
-                *target = Luma([(source.0[0] / u16::from(u8::MAX)) as u8]);
+                let [luma] = source.0;
+                *target = Luma([(luma / u16::from(u8::MAX)) as u8]);
             }
 
             raster

@@ -417,7 +417,8 @@ pub(crate) fn scanlines_connected(image: &DynamicImage, left: &[Point], right: &
                 x_start + sample * (span - 1) / (samples - 1)
             };
 
-            if image.get_pixel(x, y).0[0] < LUMA_THRESHOLD {
+            let [luma] = image.get_pixel(x, y).0;
+            if luma < LUMA_THRESHOLD {
                 dark += 1;
             }
         }
