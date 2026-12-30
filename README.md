@@ -13,7 +13,7 @@ powered by the Rust `rxing` crate.
 ```elixir
 def deps do
   [
-    {:rxing, "~> 0.1.0"}
+    {:rxing, "~> 0.1.1"}
   ]
 end
 ```
@@ -173,7 +173,7 @@ Treat the output as a baseline for comparisons made on the same host and
 toolchain. It deliberately contains no pass/fail latency thresholds or portable
 speed claims.
 
-## Non-goals (0.1.0)
+## Non-goals (0.1.1)
 
 - Barcode encoding/generation APIs.
 - Precompiled NIF artifacts in Hex packages.

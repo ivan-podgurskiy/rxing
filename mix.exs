@@ -1,7 +1,7 @@
 defmodule Rxing.MixProject do
   use Mix.Project
 
-  @version "0.1.0"
+  @version "0.1.1"
   @source_url "https://github.com/ivan-podgurskiy/rxing"
 
   def project do
@@ -61,7 +61,7 @@ defmodule Rxing.MixProject do
   defp docs do
     [
       main: "Rxing",
-      source_ref: "v0.1.0",
+      source_ref: "v0.1.1",
       source_url: @source_url,
       extras: ["README.md", "CHANGELOG.md", "LICENSE"]
     ]
